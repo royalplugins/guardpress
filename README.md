@@ -4,13 +4,13 @@
 
 **Free, open-source WordPress security tools — built by the team behind [GuardPress](https://royalplugins.com/guardpress/)**
 
-[GuardPress](https://royalplugins.com/guardpress/) · [GuardPress WP Plugin](https://wordpress.org/plugins/guardpress/) · [Free Security Tools](https://royalplugins.com/tools) · [Royal Plugins](https://royalplugins.com)
+[GuardPress](https://royalplugins.com/guardpress/) · [GuardPress WP Plugin](https://royalplugins.com/guardpress/) · [Free Security Tools](https://royalplugins.com/tools) · [Royal Plugins](https://royalplugins.com)
 
 </div>
 
 ---
 
-GuardPress is a comprehensive WordPress security plugin that handles brute-force protection, malware scanning, firewalls, two-factor authentication, file monitoring, and hardening — without slowing down your site. A free version is available on [WordPress.org](https://wordpress.org/plugins/guardpress/) with core protections, and [GuardPress Pro](https://royalplugins.com/guardpress/) adds advanced features like real-time malware scanning, database security, and automated backups.
+GuardPress is a comprehensive WordPress security plugin that handles brute-force protection, malware scanning, firewalls, two-factor authentication, file monitoring, and hardening — without slowing down your site. [GuardPress](https://royalplugins.com/guardpress/) includes 25+ security features covering login protection, real-time malware scanning, database security, and automated backups.
 
 This repo contains **free, standalone security tools** you can run locally or share with your team.
 
@@ -98,25 +98,7 @@ These free tools are a taste of what [GuardPress](https://royalplugins.com/guard
 - **Off-Server Storage** — store backups in cloud storage or remote locations
 - **One-Click Restore** — restore from any backup point with a single click
 
-### WordPress.org (Free) vs Pro
-
-| Feature | Free | Pro |
-|---------|:----:|:---:|
-| Brute-Force Protection | ✅ | ✅ |
-| Login Security & CAPTCHA | ✅ | ✅ |
-| One-Click Hardening | ✅ | ✅ |
-| Uptime Monitoring | ✅ | ✅ |
-| Audit Log | ✅ | ✅ |
-| Vulnerability Scanner | ✅ | ✅ |
-| Two-Factor Authentication | — | ✅ |
-| Web Application Firewall | — | ✅ |
-| Malware Scanner & Cleanup | — | ✅ |
-| File Integrity Monitoring | — | ✅ |
-| Database Security & Backups | — | ✅ |
-| Spam Protection | — | ✅ |
-| Priority Support | — | ✅ |
-
-👉 [**Get GuardPress Pro**](https://royalplugins.com/guardpress/) · [**Free on WordPress.org**](https://wordpress.org/plugins/guardpress/)
+👉 [**Get GuardPress**](https://royalplugins.com/guardpress/)
 
 ## 🔗 More Free Security Tools
 

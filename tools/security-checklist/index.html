@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordPress Security Checklist — GuardPress Free Security Tools</title>
+    <meta name="description" content="Free interactive WordPress security checklist. 40+ hardening checks with step-by-step guidance. Track your progress and secure your WordPress site.">
+    <style>
+        :root {
+            --green: #0f766e;
+            --green-light: #d1fae5;
+            --dark: #1a1a2e;
+            --text: #1a1a2e;
+            --text-muted: #6c757d;
+            --border: #e0e0e0;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --danger: #dc3545;
+            --warning: #f59e0b;
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--dark);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo { font-size: 20px; font-weight: 700; color: #fff; }
+        .logo span { color: var(--success); }
+
+        header nav a {
+            color: #ccc;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+        }
+        header nav a:hover { color: var(--success); }
+
+        main {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+            flex: 1;
+            width: 100%;
+        }
+
+        h1 { font-size: 28px; margin-bottom: 8px; }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            font-size: 15px;
+        }
+
+        .progress-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .progress-header h2 { font-size: 16px; margin: 0; }
+
+        .progress-stats {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            background: var(--success);
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        .reset-btn {
+            padding: 6px 14px;
+            font-size: 12px;
+            background: #e9ecef;
+            color: var(--text);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .reset-btn:hover { background: #dee2e6; }
+
+        .category {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .category-header {
+            padding: 16px 20px;
+            background: #f8f9fa;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+        }
+
+        .category-header:hover { background: #f0f0f0; }
+
+        .category-title {
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .category-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .category-arrow {
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: transform 0.2s;
+        }
+
+        .category.open .category-arrow { transform: rotate(90deg); }
+
+        .category-body {
+            display: none;
+            padding: 0;
+        }
+
+        .category.open .category-body { display: block; }
+
+        .check-item {
+            padding: 14px 20px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .check-item:hover { background: #fafafa; }
+
+        .check-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            flex-shrink: 0;
+            cursor: pointer;
+            accent-color: var(--green);
+        }
+
+        .check-content { flex: 1; }
+
+        .check-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .check-item.done .check-title {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .check-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .check-severity {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+            text-transform: uppercase;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .severity-critical { background: #fecaca; color: #991b1b; }
+        .severity-high { background: #fed7aa; color: #9a3412; }
+        .severity-medium { background: #fef3c7; color: #92400e; }
+        .severity-low { background: #e0f2fe; color: #075985; }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+            font-size: 13px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+        }
+        footer a { color: var(--green); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 600px) {
+            main { margin: 20px auto; }
+            h1 { font-size: 22px; }
+            .progress-card { position: static; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Guard<span>Press</span></div>
+        <nav>
+            <a href="../password-strength/">Password Strength</a>
+            <a href="../security-headers/">Security Headers</a>
+            <a href="https://royalplugins.com/guardpress/" target="_blank">Get GuardPress</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>WordPress Security Checklist</h1>
+        <p class="subtitle">Interactive hardening checklist for WordPress. Track your progress — checked items are saved in your browser.</p>
+
+        <div class="progress-card">
+            <div class="progress-header">
+                <h2>Progress</h2>
+                <div>
+                    <span class="progress-stats" id="progress-stats">0 / 0 complete</span>
+                    <button class="reset-btn" onclick="resetAll()">Reset</button>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div id="checklist"></div>
+
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 20px; margin-top: 24px; text-align: center;">
+            <p style="font-size: 15px; font-weight: 600; color: var(--green); margin-bottom: 8px;">Want to automate all of this?</p>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">GuardPress handles brute-force protection, malware scanning, firewall rules, 2FA, file monitoring, and more — automatically.</p>
+            <a href="https://royalplugins.com/guardpress/" target="_blank" style="display: inline-block; padding: 10px 24px; background: var(--green); color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 14px;">Get GuardPress →</a>
+        </div>
+    </main>
+
+    <footer>
+        Powered by <a href="https://royalplugins.com/guardpress/">GuardPress</a> — Free Security Tools by <a href="https://royalplugins.com">Royal Plugins</a>
+    </footer>
+
+    <script>
+        const categories = [
+            {
+                name: '🔐 Authentication & Login',
+                items: [
+                    { id: 'strong-passwords', title: 'Use strong passwords for all accounts', desc: 'Admin, editor, and contributor accounts should all use 16+ character passwords with mixed case, numbers, and symbols.', severity: 'critical' },
+                    { id: 'change-admin-username', title: 'Change default "admin" username', desc: 'The "admin" username is the first thing attackers try. Create a new admin account with a unique username and delete the default.', severity: 'critical' },
+                    { id: 'enable-2fa', title: 'Enable two-factor authentication (2FA)', desc: 'Add TOTP-based 2FA to all admin and editor accounts. Even if passwords are compromised, 2FA blocks unauthorized access.', severity: 'critical' },
+                    { id: 'limit-login-attempts', title: 'Limit login attempts', desc: 'Block IP addresses after 3-5 failed login attempts. Prevents brute-force attacks.', severity: 'high' },
+                    { id: 'captcha-login', title: 'Add CAPTCHA to login page', desc: 'Use reCAPTCHA, hCaptcha, or Turnstile on wp-login.php to block automated login bots.', severity: 'medium' },
+                    { id: 'custom-login-url', title: 'Change the login URL', desc: 'Move wp-login.php to a custom URL to prevent automated bot attacks targeting the default login page.', severity: 'low' },
+                    { id: 'session-timeout', title: 'Set session expiration', desc: 'Auto-logout inactive users after 30-60 minutes, especially for shared computers.', severity: 'medium' },
+                ]
+            },
+            {
+                name: '🛡 Core Hardening',
+                items: [
+                    { id: 'keep-wp-updated', title: 'Keep WordPress core updated', desc: 'Run the latest stable version. Core updates patch known vulnerabilities — delaying updates leaves you exposed.', severity: 'critical' },
+                    { id: 'update-plugins', title: 'Keep all plugins updated', desc: 'Outdated plugins are the #1 attack vector for WordPress sites. Update weekly or enable auto-updates.', severity: 'critical' },
+                    { id: 'update-themes', title: 'Keep themes updated', desc: 'Even inactive themes can be exploited. Update or delete themes you\'re not using.', severity: 'high' },
+                    { id: 'remove-unused-plugins', title: 'Remove unused plugins', desc: 'Deactivated plugins still have files on the server that can be exploited. Delete anything you don\'t actively use.', severity: 'high' },
+                    { id: 'remove-unused-themes', title: 'Remove unused themes', desc: 'Keep only your active theme and one default theme (as fallback). Delete everything else.', severity: 'medium' },
+                    { id: 'disable-file-editing', title: 'Disable file editing in wp-admin', desc: 'Add <code>define(\'DISALLOW_FILE_EDIT\', true);</code> to wp-config.php to prevent editing plugin/theme files from the dashboard.', severity: 'high' },
+                    { id: 'disable-xmlrpc', title: 'Disable XML-RPC', desc: 'XML-RPC is used in brute-force amplification attacks. Disable it unless you specifically need it for Jetpack or mobile apps.', severity: 'high' },
+                    { id: 'hide-wp-version', title: 'Hide WordPress version number', desc: 'Remove the version meta tag and query strings from scripts/styles. Prevents attackers from targeting version-specific vulnerabilities.', severity: 'medium' },
+                    { id: 'disable-user-enumeration', title: 'Block user enumeration', desc: 'Prevent /?author=1 from revealing usernames. Attackers use this to find valid usernames for brute-force attacks.', severity: 'medium' },
+                ]
+            },
+            {
+                name: '🔥 Firewall & Monitoring',
+                items: [
+                    { id: 'waf', title: 'Install a web application firewall (WAF)', desc: 'A WAF filters malicious requests before they reach WordPress. Blocks SQL injection, XSS, and known attack patterns.', severity: 'high' },
+                    { id: 'file-monitoring', title: 'Enable file change monitoring', desc: 'Get alerted when core files, plugins, or themes are modified. Catches unauthorized changes and malware injections.', severity: 'high' },
+                    { id: 'audit-log', title: 'Enable an audit/activity log', desc: 'Track who does what — logins, content changes, plugin installs, settings modifications. Essential for incident response.', severity: 'medium' },
+                    { id: 'malware-scanning', title: 'Schedule regular malware scans', desc: 'Run automated scans at least weekly to detect malicious code, backdoors, and compromised files.', severity: 'high' },
+                    { id: 'uptime-monitoring', title: 'Set up uptime monitoring', desc: 'Monitor your site for downtime. If your site goes down unexpectedly, it could indicate an attack or compromise.', severity: 'medium' },
+                    { id: 'block-bad-bots', title: 'Block known malicious bots', desc: 'Block user agents and IPs associated with vulnerability scanners, scrapers, and attack tools.', severity: 'medium' },
+                ]
+            },
+            {
+                name: '🗄 Database Security',
+                items: [
+                    { id: 'change-table-prefix', title: 'Change default table prefix', desc: 'Change from wp_ to a random prefix like wp_x7k_. Prevents automated SQL injection attacks that target default table names.', severity: 'medium' },
+                    { id: 'db-strong-password', title: 'Use a strong database password', desc: 'The database password in wp-config.php should be 20+ random characters. Never reuse it anywhere.', severity: 'high' },
+                    { id: 'separate-db-user', title: 'Use a dedicated database user', desc: 'Don\'t use the root MySQL user. Create a dedicated user with only the privileges WordPress needs.', severity: 'high' },
+                    { id: 'regular-backups', title: 'Schedule automatic database backups', desc: 'Back up your database daily and store copies off-server. Test restoring from backup periodically.', severity: 'critical' },
+                ]
+            },
+            {
+                name: '🌐 Server & Hosting',
+                items: [
+                    { id: 'ssl-https', title: 'Enable SSL/HTTPS everywhere', desc: 'Install an SSL certificate and force all traffic over HTTPS. No exceptions — mixed content is a vulnerability.', severity: 'critical' },
+                    { id: 'security-headers', title: 'Configure HTTP security headers', desc: 'Add HSTS, CSP, X-Frame-Options, X-Content-Type-Options, and Referrer-Policy headers. Use our Security Headers Checker tool.', severity: 'high' },
+                    { id: 'file-permissions', title: 'Set correct file permissions', desc: 'Directories: 755. Files: 644. wp-config.php: 600 or 640. Never use 777.', severity: 'high' },
+                    { id: 'protect-wp-config', title: 'Protect wp-config.php', desc: 'Move wp-config.php one directory above web root, or block access via .htaccess / nginx config.', severity: 'high' },
+                    { id: 'disable-directory-listing', title: 'Disable directory browsing', desc: 'Add <code>Options -Indexes</code> to .htaccess to prevent directory listing of wp-content, uploads, etc.', severity: 'medium' },
+                    { id: 'protect-htaccess', title: 'Protect .htaccess file', desc: 'Block web access to .htaccess itself. It contains your security rules — don\'t let anyone read them.', severity: 'medium' },
+                    { id: 'disable-php-uploads', title: 'Disable PHP execution in uploads folder', desc: 'Block PHP execution in wp-content/uploads/ via .htaccess or nginx rules. Prevents uploaded malware from running.', severity: 'high' },
+                    { id: 'php-version', title: 'Use a supported PHP version', desc: 'Run PHP 8.1 or later. Older versions have unpatched security vulnerabilities. Check with your host.', severity: 'high' },
+                ]
+            },
+            {
+                name: '📧 Spam & Content Protection',
+                items: [
+                    { id: 'comment-spam', title: 'Enable comment spam protection', desc: 'Use Akismet, Turnstile, or a honeypot technique to block spam comments. Spam comments can contain malicious links.', severity: 'medium' },
+                    { id: 'disable-trackbacks', title: 'Disable trackbacks and pingbacks', desc: 'These are abused for DDoS amplification attacks. Disable in Settings → Discussion unless you specifically need them.', severity: 'medium' },
+                    { id: 'form-protection', title: 'Protect all forms with CAPTCHA', desc: 'Contact forms, registration forms, and comment forms should all have CAPTCHA or anti-spam measures.', severity: 'medium' },
+                ]
+            },
+            {
+                name: '💾 Backup & Recovery',
+                items: [
+                    { id: 'full-backup-schedule', title: 'Schedule full site backups', desc: 'Back up files + database at least weekly. Daily for active sites. Store backups off-server (cloud, remote, etc.).', severity: 'critical' },
+                    { id: 'test-restores', title: 'Test backup restoration', desc: 'A backup you can\'t restore is worthless. Test restoring to a staging environment at least quarterly.', severity: 'high' },
+                    { id: 'offsite-storage', title: 'Store backups off-server', desc: 'If your server is compromised, on-server backups are too. Use cloud storage, a different server, or download locally.', severity: 'high' },
+                    { id: 'incident-plan', title: 'Create an incident response plan', desc: 'Know what to do if hacked: isolate, assess, clean, restore, harden. Document the steps before you need them.', severity: 'medium' },
+                ]
+            }
+        ];
+
+        const STORAGE_KEY = 'guardpress_checklist';
+
+        function getChecked() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            } catch { return {}; }
+        }
+
+        function saveChecked(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function renderChecklist() {
+            const checked = getChecked();
+            const el = document.getElementById('checklist');
+            let totalItems = 0;
+            let checkedCount = 0;
+
+            let html = '';
+            categories.forEach((cat, ci) => {
+                const catChecked = cat.items.filter(item => checked[item.id]).length;
+                totalItems += cat.items.length;
+                checkedCount += catChecked;
+
+                html += `<div class="category${ci < 3 ? ' open' : ''}" id="cat-${ci}">
+                    <div class="category-header" onclick="document.getElementById('cat-${ci}').classList.toggle('open')">
+                        <div class="category-title">
+                            ${cat.name}
+                            <span class="category-count">${catChecked} / ${cat.items.length}</span>
+                        </div>
+                        <span class="category-arrow">▶</span>
+                    </div>
+                    <div class="category-body">`;
+
+                cat.items.forEach(item => {
+                    const isDone = checked[item.id];
+                    html += `<div class="check-item${isDone ? ' done' : ''}">
+                        <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCheck('${item.id}', this)">
+                        <div class="check-content">
+                            <div class="check-title">${item.title}</div>
+                            <div class="check-desc">${item.desc}</div>
+                        </div>
+                        <span class="check-severity severity-${item.severity}">${item.severity}</span>
+                    </div>`;
+                });
+
+                html += `</div></div>`;
+            });
+
+            el.innerHTML = html;
+            updateProgress(checkedCount, totalItems);
+        }
+
+        function toggleCheck(id, checkbox) {
+            const checked = getChecked();
+            if (checkbox.checked) {
+                checked[id] = true;
+            } else {
+                delete checked[id];
+            }
+            saveChecked(checked);
+
+            const item = checkbox.closest('.check-item');
+            item.classList.toggle('done', checkbox.checked);
+
+            // Update category count
+            const cat = checkbox.closest('.category');
+            const catChecks = cat.querySelectorAll('input[type="checkbox"]');
+            const catDone = Array.from(catChecks).filter(c => c.checked).length;
+            cat.querySelector('.category-count').textContent = `${catDone} / ${catChecks.length}`;
+
+            // Update progress
+            const allChecks = document.querySelectorAll('.check-item input[type="checkbox"]');
+            const allDone = Array.from(allChecks).filter(c => c.checked).length;
+            updateProgress(allDone, allChecks.length);
+        }
+
+        function updateProgress(done, total) {
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+            document.getElementById('progress-fill').style.width = pct + '%';
+            document.getElementById('progress-stats').textContent = `${done} / ${total} complete (${pct}%)`;
+        }
+
+        function resetAll() {
+            if (confirm('Reset all checklist progress?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                renderChecklist();
+            }
+        }
+
+        renderChecklist();
+    </script>
+</body>
+</html>

@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTTP Security Headers Checker — GuardPress Free Security Tools</title>
+    <meta name="description" content="Free HTTP security headers checker. Analyze your site's response headers for security issues. Check Content-Security-Policy, HSTS, X-Frame-Options, and more.">
+    <style>
+        :root {
+            --green: #0f766e;
+            --green-light: #d1fae5;
+            --dark: #1a1a2e;
+            --text: #1a1a2e;
+            --text-muted: #6c757d;
+            --border: #e0e0e0;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --danger: #dc3545;
+            --warning: #f59e0b;
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--dark);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo { font-size: 20px; font-weight: 700; color: #fff; }
+        .logo span { color: var(--success); }
+
+        header nav a {
+            color: #ccc;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+        }
+        header nav a:hover { color: var(--success); }
+
+        main {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            flex: 1;
+            width: 100%;
+        }
+
+        h1 { font-size: 28px; margin-bottom: 8px; }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            font-size: 15px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card h2 { font-size: 16px; margin-bottom: 16px; }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            min-height: 240px;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: var(--green);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: #0d9488; }
+
+        button.secondary {
+            background: #e9ecef;
+            color: var(--text);
+        }
+        button.secondary:hover { background: #dee2e6; }
+
+        .score-card {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 20px 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .score-number {
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .score-number.green { color: var(--success); }
+        .score-number.yellow { color: var(--warning); }
+        .score-number.red { color: var(--danger); }
+
+        .score-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .header-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: #f8f9fa;
+            cursor: pointer;
+        }
+
+        .header-top:hover { background: #f0f0f0; }
+
+        .header-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .header-status.present { background: var(--success); }
+        .header-status.missing { background: var(--danger); }
+        .header-status.warn { background: var(--warning); }
+
+        .header-name {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .header-badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .badge-present { background: #d1fae5; color: #065f46; }
+        .badge-missing { background: #fecaca; color: #991b1b; }
+        .badge-warn { background: #fef3c7; color: #92400e; }
+
+        .header-detail {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+            display: none;
+        }
+
+        .header-detail.open { display: block; }
+
+        .header-value {
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin: 8px 0;
+            word-break: break-all;
+            font-size: 12px;
+        }
+
+        .header-rec {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .how-to {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 6px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .how-to h3 {
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: var(--green);
+        }
+
+        .how-to code {
+            background: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .how-to pre {
+            background: var(--dark);
+            color: #e2e8f0;
+            padding: 12px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+            font-size: 13px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+        }
+        footer a { color: var(--green); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 600px) {
+            main { margin: 20px auto; }
+            h1 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Guard<span>Press</span></div>
+        <nav>
+            <a href="../password-strength/">Password Strength</a>
+            <a href="../security-checklist/">Security Checklist</a>
+            <a href="https://royalplugins.com/guardpress/" target="_blank">Get GuardPress</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>HTTP Security Headers Checker</h1>
+        <p class="subtitle">Paste your HTTP response headers to check for missing or misconfigured security headers. Catch vulnerabilities before attackers do.</p>
+
+        <div class="card">
+            <h2>Paste Response Headers</h2>
+            <label for="headers-input">HTTP response headers (from browser DevTools → Network → Response Headers)</label>
+            <textarea id="headers-input" placeholder="content-type: text/html; charset=utf-8
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+strict-transport-security: max-age=31536000; includeSubDomains
+content-security-policy: default-src 'self'
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=(), geolocation=()
+x-xss-protection: 1; mode=block
+server: nginx"></textarea>
+            <p class="hint">Open DevTools (F12) → Network tab → click any request → copy Response Headers</p>
+            <div class="btn-row">
+                <button onclick="analyzeHeaders()">Analyze Headers</button>
+                <button class="secondary" onclick="loadSample('good')">Load Good Example</button>
+                <button class="secondary" onclick="loadSample('bad')">Load Bad Example</button>
+                <button class="secondary" onclick="document.getElementById('headers-input').value=''; document.getElementById('results').innerHTML='';">Clear</button>
+            </div>
+        </div>
+
+        <div id="results"></div>
+
+        <div class="card">
+            <div class="how-to">
+                <h3>How to get your headers</h3>
+                <p style="font-size:13px; margin-bottom:8px;">Open your site in Chrome/Firefox, then:</p>
+                <ol style="font-size:13px; padding-left:20px; color: var(--text-muted);">
+                    <li>Press <code>F12</code> to open DevTools</li>
+                    <li>Click the <strong>Network</strong> tab</li>
+                    <li>Reload the page</li>
+                    <li>Click the first request (your domain)</li>
+                    <li>Scroll to <strong>Response Headers</strong></li>
+                    <li>Select all and paste above</li>
+                </ol>
+                <p style="font-size:13px; margin-top:12px;"><strong>Or via command line:</strong></p>
+                <pre>curl -I https://yourdomain.com</pre>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Powered by <a href="https://royalplugins.com/guardpress/">GuardPress</a> — Free Security Tools by <a href="https://royalplugins.com">Royal Plugins</a>
+    </footer>
+
+    <script>
+        const securityHeaders = [
+            {
+                name: 'Strict-Transport-Security',
+                aliases: ['strict-transport-security'],
+                severity: 'high',
+                description: 'Forces browsers to use HTTPS for all future requests. Prevents SSL stripping attacks.',
+                recommendation: 'Add: <code>Strict-Transport-Security: max-age=31536000; includeSubDomains; preload</code>',
+                check: (value) => {
+                    if (!value) return { status: 'missing', note: 'Missing — site is vulnerable to SSL stripping and downgrade attacks' };
+                    const maxAge = parseInt((value.match(/max-age=(\d+)/) || [])[1] || '0');
+                    if (maxAge < 31536000) return { status: 'warn', note: `max-age is ${maxAge} — should be at least 31536000 (1 year)` };
+                    const hasSub = /includesubdomains/i.test(value);
+                    if (!hasSub) return { status: 'warn', note: 'Missing includeSubDomains — subdomains are not protected' };
+                    return { status: 'present', note: 'Properly configured' };
+                }
+            },
+            {
+                name: 'Content-Security-Policy',
+                aliases: ['content-security-policy'],
+                severity: 'high',
+                description: 'Controls which resources the browser is allowed to load. Primary defense against XSS attacks.',
+                recommendation: 'Start with: <code>Content-Security-Policy: default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'</code>',
+                check: (value) => {
+                    if (!value) return { status: 'missing', note: 'Missing — site has no protection against XSS via resource injection' };
+                    if (value.includes('unsafe-eval')) return { status: 'warn', note: 'Contains unsafe-eval — allows eval() which weakens XSS protection' };
+                    if (value.includes('*') && !value.includes('*.')) return { status: 'warn', note: 'Contains wildcard (*) — overly permissive, allows any source' };
+                    return { status: 'present', note: 'CSP is configured' };
+                }
+            },
+            {
+                name: 'X-Frame-Options',
+                aliases: ['x-frame-options'],
+                severity: 'high',
+                description: 'Prevents your site from being loaded in iframes. Blocks clickjacking attacks.',
+                recommendation: 'Add: <code>X-Frame-Options: SAMEORIGIN</code>',
+                check: (value) => {
+                    if (!value) return { status: 'missing', note: 'Missing — site can be embedded in iframes (clickjacking risk)' };
+                    if (value.toUpperCase() === 'ALLOW-FROM') return { status: 'warn', note: 'ALLOW-FROM is deprecated and not supported in modern browsers' };
+                    return { status: 'present', note: value.toUpperCase() === 'DENY' ? 'Set to DENY — no framing allowed' : 'Set to SAMEORIGIN — same-origin framing allowed' };
+                }
+            },
+            {
+                name: 'X-Content-Type-Options',
+                aliases: ['x-content-type-options'],
+                severity: 'medium',
+                description: 'Prevents browsers from MIME-type sniffing. Stops attacks that exploit content type confusion.',
+                recommendation: 'Add: <code>X-Content-Type-Options: nosniff</code>',
+                check: (value) => {
+                    if (!value) return { status: 'missing', note: 'Missing — browser may MIME-sniff responses, enabling content type attacks' };
+                    if (value.toLowerCase() !== 'nosniff') return { status: 'warn', note: `Value "${value}" is invalid — must be "nosniff"` };
+                    return { status: 'present', note: 'Properly configured' };
+                }
+            },
+            {
+                name: 'Referrer-Policy',
+                aliases: ['referrer-policy'],
+                severity: 'medium',
+                description: 'Controls how much referrer information is sent with requests. Prevents leaking URLs to third parties.',
+                recommendation: 'Add: <code>Referrer-Policy: strict-origin-when-cross-origin</code>',
+                check: (value) => {
+                    if (!value) return { status: 'missing', note: 'Missing — full URL (including query params) may be sent to third parties' };
+                    const unsafe = ['unsafe-url', 'no-referrer-when-downgrade'];
+                    if (unsafe.includes(value.toLowerCase())) return { status: 'warn', note: `"${value}" leaks full URLs — use strict-origin-when-cross-origin instead` };
+                    return { status: 'present', note: `Set to "${value}"` };
+                }
+            },
+            {
+                name: 'Permissions-Policy',
+                aliases: ['permissions-policy', 'feature-policy'],
+                severity: 'medium',
+                description: 'Controls which browser features (camera, mic, geolocation) can be used. Limits attack surface.',
+                recommendation: 'Add: <code>Permissions-Policy: camera=(), microphone=(), geolocation=()</code>',
+                check: (value) => {
+                    if (!value) return { status: 'missing', note: 'Missing — third-party scripts could access camera, microphone, etc.' };
+                    return { status: 'present', note: 'Feature restrictions are configured' };
+                }
+            },
+            {
+                name: 'X-XSS-Protection',
+                aliases: ['x-xss-protection'],
+                severity: 'low',
+                description: 'Legacy XSS filter. Modern browsers have deprecated this in favor of CSP, but it provides defense-in-depth for older browsers.',
+                recommendation: 'Add: <code>X-XSS-Protection: 0</code> (if you have CSP) or <code>1; mode=block</code> (if you don\'t)',
+                check: (value) => {
+                    if (!value) return { status: 'missing', note: 'Missing — not critical if CSP is present, but adds defense-in-depth' };
+                    return { status: 'present', note: `Set to "${value}"` };
+                }
+            },
+            {
+                name: 'Cross-Origin-Opener-Policy',
+                aliases: ['cross-origin-opener-policy'],
+                severity: 'low',
+                description: 'Isolates your browsing context from cross-origin windows. Prevents Spectre-type attacks.',
+                recommendation: 'Add: <code>Cross-Origin-Opener-Policy: same-origin</code>',
+                check: (value) => {
+                    if (!value) return { status: 'missing', note: 'Missing — optional but recommended for Spectre mitigation' };
+                    return { status: 'present', note: `Set to "${value}"` };
+                }
+            },
+            {
+                name: 'Cross-Origin-Resource-Policy',
+                aliases: ['cross-origin-resource-policy'],
+                severity: 'low',
+                description: 'Prevents other sites from loading your resources. Blocks unauthorized embedding of your assets.',
+                recommendation: 'Add: <code>Cross-Origin-Resource-Policy: same-origin</code>',
+                check: (value) => {
+                    if (!value) return { status: 'missing', note: 'Missing — optional but prevents cross-origin resource theft' };
+                    return { status: 'present', note: `Set to "${value}"` };
+                }
+            }
+        ];
+
+        const dangerousHeaders = [
+            {
+                name: 'Server',
+                check: (value) => {
+                    if (!value) return null;
+                    if (/apache|nginx|iis|litespeed/i.test(value) && /\d/.test(value)) {
+                        return { status: 'warn', note: `Exposes server software and version: "${value}" — remove version number` };
+                    }
+                    return null;
+                }
+            },
+            {
+                name: 'X-Powered-By',
+                check: (value) => {
+                    if (!value) return null;
+                    return { status: 'warn', note: `Exposes technology stack: "${value}" — remove this header entirely` };
+                }
+            }
+        ];
+
+        function loadSample(type) {
+            const good = `strict-transport-security: max-age=31536000; includeSubDomains; preload
+content-security-policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=(), geolocation=()
+x-xss-protection: 0
+cross-origin-opener-policy: same-origin`;
+
+            const bad = `content-type: text/html; charset=utf-8
+server: Apache/2.4.41 (Ubuntu)
+x-powered-by: PHP/8.1.2
+cache-control: no-cache`;
+
+            document.getElementById('headers-input').value = type === 'good' ? good : bad;
+            analyzeHeaders();
+        }
+
+        function parseHeaders(raw) {
+            const headers = {};
+            raw.split('\n').forEach(line => {
+                line = line.trim();
+                if (!line) return;
+                // Handle "HTTP/1.1 200 OK" status lines
+                if (line.startsWith('HTTP/')) return;
+                const colonIdx = line.indexOf(':');
+                if (colonIdx === -1) return;
+                const name = line.substring(0, colonIdx).trim().toLowerCase();
+                const value = line.substring(colonIdx + 1).trim();
+                headers[name] = value;
+            });
+            return headers;
+        }
+
+        function analyzeHeaders() {
+            const raw = document.getElementById('headers-input').value.trim();
+            if (!raw) return;
+
+            const headers = parseHeaders(raw);
+            const results = [];
+
+            // Check security headers
+            for (const header of securityHeaders) {
+                let value = null;
+                for (const alias of header.aliases) {
+                    if (headers[alias]) {
+                        value = headers[alias];
+                        break;
+                    }
+                }
+                const result = header.check(value);
+                results.push({ ...header, value, result });
+            }
+
+            // Check dangerous headers
+            const warnings = [];
+            for (const header of dangerousHeaders) {
+                const value = headers[header.name.toLowerCase()];
+                const result = header.check(value);
+                if (result) warnings.push({ name: header.name, value, result });
+            }
+
+            renderResults(results, warnings);
+        }
+
+        function renderResults(results, warnings) {
+            const el = document.getElementById('results');
+
+            const present = results.filter(r => r.result.status === 'present').length;
+            const warn = results.filter(r => r.result.status === 'warn').length;
+            const missing = results.filter(r => r.result.status === 'missing').length;
+            const total = results.length;
+            const score = Math.round(((present + warn * 0.5) / total) * 100);
+            const scoreColor = score >= 80 ? 'green' : score >= 50 ? 'yellow' : 'red';
+
+            let html = `<div class="card">
+                <h2>Security Score</h2>
+                <div class="score-card">
+                    <div class="score-item">
+                        <div class="score-number ${scoreColor}">${score}</div>
+                        <div class="score-label">Overall</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-number green">${present}</div>
+                        <div class="score-label">Present</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-number yellow">${warn}</div>
+                        <div class="score-label">Warnings</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-number red">${missing}</div>
+                        <div class="score-label">Missing</div>
+                    </div>
+                </div>
+            </div>`;
+
+            // Warnings for dangerous headers
+            if (warnings.length) {
+                html += `<div class="card"><h2>⚠️ Information Exposure</h2>`;
+                for (const w of warnings) {
+                    html += `<div class="header-item">
+                        <div class="header-top">
+                            <span class="header-status warn"></span>
+                            <span class="header-name">${w.name}</span>
+                            <span class="header-badge badge-warn">Exposed</span>
+                        </div>
+                        <div class="header-detail open">
+                            <div class="header-value">${w.value}</div>
+                            <p>${w.result.note}</p>
+                        </div>
+                    </div>`;
+                }
+                html += `</div>`;
+            }
+
+            // Security headers
+            html += `<div class="card"><h2>Security Headers</h2>`;
+            for (const r of results) {
+                const statusCls = r.result.status;
+                const badgeCls = statusCls === 'present' ? 'badge-present' : statusCls === 'missing' ? 'badge-missing' : 'badge-warn';
+                const badgeText = statusCls === 'present' ? 'Present' : statusCls === 'missing' ? 'Missing' : 'Warning';
+
+                html += `<div class="header-item">
+                    <div class="header-top" onclick="this.nextElementSibling.classList.toggle('open')">
+                        <span class="header-status ${statusCls}"></span>
+                        <span class="header-name">${r.name}</span>
+                        <span class="header-badge ${badgeCls}">${badgeText}</span>
+                    </div>
+                    <div class="header-detail">
+                        <p><strong>What it does:</strong> ${r.description}</p>
+                        ${r.value ? `<div class="header-value">${r.value}</div>` : ''}
+                        <p>${r.result.note}</p>
+                        ${statusCls !== 'present' ? `<p class="header-rec"><strong>Fix:</strong> ${r.recommendation}</p>` : ''}
+                    </div>
+                </div>`;
+            }
+            html += `</div>`;
+
+            el.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

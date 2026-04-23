@@ -1,131 +1,67 @@
-<div align="center">
-
 # GuardPress
 
-**Free, open-source WordPress security tools — built by the team behind [GuardPress](https://royalplugins.com/guardpress/)**
+**WordPress security hardening — firewall, malware scanner, 2FA, brute-force protection, file integrity monitoring, and security activity logging.**
 
-[GuardPress](https://royalplugins.com/guardpress/) · [GuardPress WP Plugin](https://royalplugins.com/guardpress/) · [Free Security Tools](https://royalplugins.com/tools) · [Royal Plugins](https://royalplugins.com)
+[![Download](https://img.shields.io/badge/Download-royalplugins.com-blue?style=for-the-badge)](https://royalplugins.com/guardpress/)
 
-</div>
+## About
 
----
+GuardPress is a WordPress security plugin that covers brute-force protection, Web Application Firewall rules, malware scanning, two-factor authentication, file integrity monitoring, core hardening, and a full audit log — all running inside WordPress with no SaaS subscription or cloud round-trip for the core feature set.
 
-GuardPress is a comprehensive WordPress security plugin that handles brute-force protection, malware scanning, firewalls, two-factor authentication, file monitoring, and hardening — without slowing down your site. [GuardPress](https://royalplugins.com/guardpress/) includes 25+ security features covering login protection, real-time malware scanning, database security, and automated backups.
+The firewall blocks SQL injection, XSS, RFI, and known attack patterns before they reach PHP. Brute-force protection auto-locks IPs after failed login attempts, and per-role 2FA enforcement lets you require TOTP on admin accounts while leaving subscribers untouched. The malware scanner runs on a schedule and on demand, comparing core files against official WordPress.org checksums and flagging plugins and themes against known CVEs via the WPScan vulnerability database.
 
-This repo contains **free, standalone security tools** you can run locally or share with your team.
+Every security-relevant action — logins, content changes, settings modifications, user creations — lands in the activity log with timestamps, IP, and user agent. An emergency lockdown toggle pulls the site down to admins only with one click, and login notifications email admins on new-location signins so compromised credentials surface fast.
 
-## 🛠 Free Tools
+## Features
 
-### [Password Strength Analyzer](tools/password-strength/)
-Test any password's strength instantly. Measures entropy, detects common patterns and keyboard sequences, and checks against the Have I Been Pwned breach database using k-anonymity (only the first 5 characters of a SHA-1 hash leave your browser).
+### Login and authentication
+- Brute-force protection with automatic IP lockout
+- Two-factor authentication (TOTP) with per-role enforcement
+- Login CAPTCHA — reCAPTCHA, hCaptcha, or Cloudflare Turnstile
+- Custom login URL to defuse bot traffic on `wp-login.php`
+- Emergency lockdown — one-click admin-only mode
+- Login notifications — email alerts on new-location admin signins
 
-- Entropy calculation and crack time estimate
-- Common password and keyboard pattern detection
-- Live breach check via HIBP k-anonymity API
-- Built-in strong password generator
-- **100% client-side** — your password never leaves your device
+### Firewall and filtering
+- Web Application Firewall with SQL injection, XSS, and RFI pattern blocking
+- IP block lists — manual, automatic, and country-level
+- Bot and bad-user-agent filtering
+- Rate limiting before WordPress loads
 
-### [HTTP Security Headers Checker](tools/security-headers/)
-Paste your HTTP response headers and get a full security audit. Checks for missing or misconfigured headers that leave your site vulnerable to clickjacking, XSS, MIME sniffing, and downgrade attacks.
+### Malware and file integrity
+- Scheduled and on-demand malware scanner
+- File integrity monitoring for core, plugins, and themes
+- Core file verification against WordPress.org checksums
+- Vulnerability scanner against the WPScan CVE database
 
-- Strict-Transport-Security (HSTS)
-- Content-Security-Policy (CSP)
-- X-Frame-Options, X-Content-Type-Options, Referrer-Policy
-- Permissions-Policy, Cross-Origin policies
-- Server/X-Powered-By information exposure warnings
-- Fix recommendations with copy-paste header values
+### Hardening and headers
+- One-click hardening — disable XML-RPC, file editing, user enumeration, directory browsing
+- Security headers — HSTS, CSP, X-Frame-Options, Permissions-Policy
+- PHP execution blocked in uploads and other writable directories
+- Full audit log for logins, content changes, and settings changes
 
-### [WordPress Security Checklist](tools/security-checklist/)
-Interactive hardening checklist with 40+ checks across 7 categories. Step-by-step guidance with severity ratings. Your progress is saved in your browser so you can work through it over time.
+## More Royal Plugins
 
-- Authentication & Login (2FA, brute-force, CAPTCHA)
-- Core Hardening (updates, file editing, XML-RPC)
-- Firewall & Monitoring (WAF, file changes, audit logs)
-- Database Security (table prefix, permissions, backups)
-- Server & Hosting (SSL, headers, file permissions, PHP version)
-- Spam & Content Protection
-- Backup & Recovery
+- [SiteVault](https://royalplugins.com/sitevault/) — WordPress backups and migration
+- [ForgeCache](https://royalplugins.com/forgecache/) — Caching and performance
+- [SEObolt](https://royalplugins.com/seobolt/) — SEO toolkit for WordPress
+- [FormForge](https://royalplugins.com/formforge/) — Form builder with PDF generation
+- [RoyalComply](https://royalplugins.com/royal-comply/) — Cookie compliance with real script blocking
 
-## 🛡 GuardPress — WordPress Plugin
+## Free WordPress Tools
 
-These free tools are a taste of what [GuardPress](https://royalplugins.com/guardpress/) does inside WordPress. The plugin runs on your site and provides continuous, automated protection:
+- [WordPress Security Scanner](https://royalplugins.com/tools/wordpress-security-scanner/) — Scan any WordPress site
+- [Plugin Security Scanner](https://royalplugins.com/tools/wordpress-plugin-security-scanner/) — Audit plugin code
+- [HTTP Headers Checker](https://royalplugins.com/tools/http-headers-checker/) — Audit security headers
+- [SSL Checker](https://royalplugins.com/tools/ssl-checker/) — Verify certificate configuration
 
-### Login & Authentication Security
-- **Brute-Force Protection** — automatically block IPs after failed login attempts
-- **Two-Factor Authentication (2FA)** — TOTP-based 2FA for all user roles
-- **Login CAPTCHA** — reCAPTCHA, hCaptcha, or Turnstile on login, registration, and password reset
-- **Custom Login URL** — move wp-login.php to a custom URL to stop bot traffic
-- **Login Rate Limiting** — throttle login attempts per IP and per username
-- **Session Management** — force logout inactive sessions, limit concurrent logins
+## Disclaimer
 
-### Firewall & Request Filtering
-- **Web Application Firewall (WAF)** — block SQL injection, XSS, RFI, and known attack patterns
-- **IP Blocking** — manual and automatic IP blacklisting with country-level blocking
-- **Bot Protection** — block known malicious user agents and scanners
-- **Rate Limiting** — throttle excessive requests before they hit WordPress
-
-### Malware Detection & Cleanup
-- **Malware Scanner** — scheduled and on-demand scans for malicious code, backdoors, and injected content
-- **File Integrity Monitoring** — detect unauthorized changes to core files, plugins, and themes
-- **Quarantine** — isolate suspicious files for review before deletion
-- **Core File Verification** — compare your WordPress files against official checksums
-
-### Hardening & Configuration
-- **One-Click Hardening** — disable XML-RPC, file editing, user enumeration, and directory browsing
-- **Security Headers** — automatically add HSTS, CSP, X-Frame-Options, and other protective headers
-- **Hide WordPress Version** — remove version meta tags and query strings
-- **Disable REST API** — restrict public REST API access to authenticated users
-- **PHP Execution Blocking** — prevent PHP execution in uploads and other writable directories
-
-### Database Security
-- **Database Hardening** — change default table prefix and enforce strong database credentials
-- **Database Backup** — scheduled backups with off-server storage support
-- **Query Monitoring** — detect suspicious database queries in real time
-
-### Monitoring & Alerting
-- **Audit Log** — track every action: logins, content changes, plugin installs, settings modifications
-- **Uptime Monitoring** — get alerted when your site goes down
-- **Vulnerability Scanner** — check installed plugins and themes against known vulnerability databases
-- **Email Alerts** — instant notifications for critical security events
-
-### Spam Protection
-- **Comment Spam Filtering** — honeypot and CAPTCHA-based spam blocking
-- **Registration Spam** — block fake account creation
-- **Form Protection** — protect contact forms and custom forms from bot submissions
-
-### Backup & Recovery
-- **Automated Backups** — schedule full site backups (files + database)
-- **Off-Server Storage** — store backups in cloud storage or remote locations
-- **One-Click Restore** — restore from any backup point with a single click
-
-👉 [**Get GuardPress**](https://royalplugins.com/guardpress/)
-
-## 🔗 More Free Security Tools
-
-We maintain additional free tools at [royalplugins.com/tools](https://royalplugins.com/tools):
-
-- [**WordPress Security Scanner**](https://royalplugins.com/tools) — Scan any WordPress site for 12 common vulnerabilities
-- [**SSL Checker**](https://royalplugins.com/tools) — Verify SSL certificate configuration and expiration
-- [**HTTP Headers Checker**](https://royalplugins.com/tools) — Test security headers on any live URL
-- [**Hardening Checklist**](https://royalplugins.com/tools) — Step-by-step WordPress security guide
-
-## 📝 From the Blog
-
-- [I Audited 50 Popular WordPress Plugins. Here's What Scared Me.](https://royalplugins.substack.com/p/i-audited-50-popular-wordpress-plugins)
-- [WordPress Security in 2026: The Complete Hardening Guide](https://royalplugins.medium.com/wordpress-security-in-2026-the-complete-hardening-guide-756d4579c7f8)
-
-## License
-
-Apache 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE) for details.
-
-The source code is free to use, modify, and redistribute. However, **"GuardPress" and "Royal Plugins" are trademarks** and may not be used in derivative product names, marketing, or branding. See the [NOTICE](NOTICE) file for full trademark terms.
+GuardPress significantly reduces common WordPress attack surfaces but does not guarantee invulnerability. No security plugin substitutes for operational practices — keeping WordPress, PHP, plugins, and themes updated, using strong passwords, maintaining current backups, and restricting access to admin accounts. GuardPress is one layer of defence in depth, not a replacement for any of the others.
 
 ---
-
-<div align="center">
-
-**Built by [Royal Plugins](https://royalplugins.com) — lightweight, security-first WordPress plugins.**
-
-[royalplugins.com/guardpress](https://royalplugins.com/guardpress/)
-
-</div>
+<p align="center">
+  <strong>Built by <a href="https://royalplugins.com">Royal Plugins</a></strong><br/>
+  Lightweight, security-first WordPress plugins.<br/>
+  © 2026 Royal Plugins. All rights reserved.
+</p>
